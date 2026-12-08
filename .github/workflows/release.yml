@@ -9,13 +9,13 @@ permissions:
   contents: write
 
 env:
-  UV_CACHE_DIR: /tmp/.uv-cache # persistent on CT 107, shared by its runners
+  UV_CACHE_DIR: /tmp/.uv-cache
   PYTHON_VERSION: "3.13"
 
 jobs:
   release:
     name: Build and publish
-    runs-on: [self-hosted, Linux, X64, fastapi-boilerplate]
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
       postgres:
@@ -25,7 +25,6 @@ jobs:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: app_db_test
         ports:
-          # Random host port: both runners share one Docker host.
           - 5432
         options: >-
           --health-cmd "pg_isready -U postgres"
