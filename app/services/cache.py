@@ -3,6 +3,7 @@ from typing import Any
 import redis.asyncio as aioredis
 
 from app.config.settings import settings
+from app.core.jsonutil import dumps, loads
 
 _redis_pool: aioredis.Redis | None = None
 
@@ -44,17 +45,13 @@ class CacheService:
         return count
 
     async def get_json(self, key: str) -> Any:
-        import orjson
-
         value = await self.redis.get(key)
         if value is None:
             return None
-        return orjson.loads(value)
+        return loads(value)
 
     async def set_json(self, key: str, value: Any, expire: int | None = None) -> None:
-        import orjson
-
-        serialized = orjson.dumps(value).decode()
+        serialized = dumps(value)
         await self.set(key, serialized, expire=expire)
 
     async def close(self) -> None:

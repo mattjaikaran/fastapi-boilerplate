@@ -33,6 +33,23 @@ async def test_receive_webhook_empty_body(client: AsyncClient):
 
 
 @pytest.mark.integration
+async def test_receive_webhook_malformed_json_is_accepted_as_raw(
+    client: AsyncClient, admin_headers: dict
+):
+    response = await client.post(
+        "/api/webhooks/malformed-source",
+        content=b'{"name": "h\xc3\xa9llo", ',
+        headers={"content-type": "application/json"},
+    )
+    assert response.status_code == 202
+
+    events = await client.get("/api/webhooks/events", headers=admin_headers)
+    items = [i for i in events.json()["items"] if i.get("source") == "malformed-source"]
+    assert items
+    assert items[0]["payload"] == {"raw": '{"name": "héllo", '}
+
+
+@pytest.mark.integration
 async def test_list_webhook_events_requires_admin(
     client: AsyncClient, auth_headers: dict
 ):

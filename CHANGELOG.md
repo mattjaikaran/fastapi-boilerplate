@@ -19,6 +19,13 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - `AGENTS.md` keeps only backend facts; global rules move to the root file. Its
   commands are `just` recipes, defined in a new `justfile` that delegates to the
   `Makefile` targets of the same name.
+- JSON in the response envelope, webhook payloads, cache helpers and RabbitMQ
+  messages uses the stdlib `json` module via `app/core/jsonutil.py` instead of
+  `orjson`. `orjson` is no longer a direct dependency. Differences: `Decimal`
+  values are encoded as floats or, when integral, ints (orjson raised); lone
+  surrogate escapes such as `\ud800` still parse (orjson rejected them); and
+  `NaN`/`Infinity` are dumped as invalid JSON (orjson wrote `null`). See the PR
+  description for the full list.
 
 ## [0.1.0] - 2026-11-08
 

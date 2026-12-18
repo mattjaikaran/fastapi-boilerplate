@@ -11,10 +11,10 @@ import asyncio
 from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, Any
 
-import orjson
 import structlog
 
 from app.config.settings import settings
+from app.core.jsonutil import dumps, loads
 
 if TYPE_CHECKING:
     from aio_pika.abc import (
@@ -65,7 +65,7 @@ async def publish(routing_key: str, payload: dict[str, Any]) -> None:
     _, exchange = await _get_channel()
     await exchange.publish(
         Message(
-            body=orjson.dumps(payload),
+            body=dumps(payload).encode(),
             content_type="application/json",
             delivery_mode=DeliveryMode.PERSISTENT,
         ),
@@ -86,7 +86,7 @@ async def consume(queue: str, routing_key: str, handler: MessageHandler) -> None
 
     async def _on_message(message: AbstractIncomingMessage) -> None:
         try:
-            await handler(orjson.loads(message.body))
+            await handler(loads(message.body))
         except Exception:
             logger.exception(
                 "rabbitmq_handler_failed",

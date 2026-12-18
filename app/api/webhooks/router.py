@@ -1,7 +1,6 @@
 import uuid
 from typing import Any
 
-import orjson
 from fastapi import APIRouter, Header, HTTPException, Request
 
 from app.api.auth.dependencies import AdminUser
@@ -9,6 +8,7 @@ from app.api.webhooks.model import WebhookEventStatus
 from app.api.webhooks.schemas import WebhookEventListResponse, WebhookEventResponse
 from app.api.webhooks.service import WebhookService
 from app.config.database import DBSession
+from app.core.jsonutil import loads
 
 router = APIRouter(prefix="/webhooks", tags=["webhooks"])
 
@@ -36,7 +36,7 @@ async def receive_webhook(
     body = await request.body()
 
     try:
-        payload: dict[str, Any] = orjson.loads(body) if body else {}
+        payload: dict[str, Any] = loads(body) if body else {}
     except Exception:
         payload = {"raw": body.decode(errors="replace")}
 

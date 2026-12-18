@@ -1,9 +1,10 @@
 from datetime import UTC, datetime
 
-import orjson
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import Response
+
+from app.core.jsonutil import dumps, loads
 
 # Paths that bypass envelope wrapping (docs, admin, metrics, health)
 _EXCLUDED_PREFIXES = (
@@ -51,7 +52,7 @@ class ResponseEnvelopeMiddleware(BaseHTTPMiddleware):
             body += chunk
 
         try:
-            payload = orjson.loads(body)
+            payload = loads(body)
         except Exception:
             # Unparseable JSON — return raw response untouched
             from starlette.responses import Response as _R
@@ -73,7 +74,7 @@ class ResponseEnvelopeMiddleware(BaseHTTPMiddleware):
             "timestamp": datetime.now(UTC).isoformat(),
         }
 
-        new_body = orjson.dumps(envelope)
+        new_body = dumps(envelope).encode()
 
         # Rebuild headers — update Content-Length, keep the rest
         headers = dict(response.headers)

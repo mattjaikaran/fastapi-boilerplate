@@ -64,7 +64,6 @@ dependencies = [
     "sqladmin>=0.18.0",
     "wtforms>=3.1.0",
     # Utils
-    "orjson>=3.10.12",
     "rich>=13.9.0",
     "typer>=0.15.0",
     "tenacity>=9.0.0",
